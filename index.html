@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京中学贴吧</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #3385ff;
+            color: rgb(165, 35, 35);
+            padding: 15px 0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            margin-left: 10px;
+        }
+        
+        .post-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: #3385ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2a6fd6;
+        }
+        
+        .posts-container {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .post {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        
+        .post:last-child {
+            border-bottom: none;
+        }
+        
+        .post-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #3385ff;
+        }
+        
+        .post-content {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .post-meta {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .empty-posts {
+            text-align: center;
+            padding: 40px 0;
+            color: #888;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <marquee>公告：北京中学贴吧网页版使用云储存并非实体服务器，如卡顿请谅解</marquee>
+            </div>
+        </header>
+<header>
+            <div class="logo">
+                <h1>北京中学贴吧</h1>
+            </div>
+        </header>
+        
+        <section class="post-form">
+            <h2>发布新帖子</h2>
+            <div class="form-group">
+                <label for="post-title">标题</label>
+                <input type="text" id="post-title" placeholder="请输入帖子标题">
+            </div>
+            <div class="form-group">
+                <label for="post-content">内容</label>
+                <textarea id="post-content" placeholder="请输入帖子内容"></textarea>
+            </div>
+            <button id="submit-post">发布帖子</button>
+        </section>
+        
+        <section class="posts-container">
+            <h2>帖子列表</h2>
+            <div id="posts-list">
+                <!-- 帖子将在这里动态显示 -->
+            </div>
+        </section>
+        
+        <footer>
+            <p>© 2023 北京中学贴吧 - 仅供学习交流使用</p>
+        </footer>
+    </div>
+
+    <script>
+        // 从本地存储获取帖子数据
+        function getPosts() {
+            const posts = localStorage.getItem('beijingSchoolPosts');
+            return posts ? JSON.parse(posts) : [];
+        }
+        
+        // 保存帖子到本地存储
+        function savePosts(posts) {
+            localStorage.setItem('beijingSchoolPosts', JSON.stringify(posts));
+        }
+        
+        // 显示所有帖子
+        function displayPosts() {
+            const posts = getPosts();
+            const postsList = document.getElementById('posts-list');
+            
+            if (posts.length === 0) {
+                postsList.innerHTML = '<div class="empty-posts">暂无帖子，快来发布第一条吧！</div>';
+                return;
+            }
+            
+            // 按时间倒序排列（最新的在前面）
+            posts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            let html = '';
+            posts.forEach(post => {
+                const date = new Date(post.timestamp).toLocaleString();
+                html += `
+                    <div class="post">
+                        <div class="post-title">${post.title}</div>
+                        <div class="post-content">${post.content}</div>
+                        <div class="post-meta">发布时间: ${date}</div>
+                    </div>
+                `;
+            });
+            
+            postsList.innerHTML = html;
+        }
+        
+        // 发布新帖子
+        function addPost(title, content) {
+            if (!title.trim() || !content.trim()) {
+                alert('标题和内容不能为空！');
+                return false;
+            }
+            
+            const posts = getPosts();
+            const newPost = {
+                id: Date.now(), // 使用时间戳作为ID
+                title: title,
+                content: content,
+                timestamp: new Date().toISOString()
+            };
+            
+            posts.push(newPost);
+            savePosts(posts);
+            displayPosts();
+            
+            // 清空表单
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-content').value = '';
+            
+            return true;
+        }
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            displayPosts();
+            
+            // 绑定发布按钮事件
+            document.getElementById('submit-post').addEventListener('click', function() {
+                const title = document.getElementById('post-title').value;
+                const content = document.getElementById('post-content').value;
+                addPost(title, content);
+            });
+            
+            // 按Enter键也可以发布帖子
+            document.getElementById('post-content').addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    const title = document.getElementById('post-title').value;
+                    const content = document.getElementById('post-content').value;
+                    addPost(title, content);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
